@@ -58,3 +58,11 @@ Chỉ đánh dấu khi đã kiểm chứng. Ghi bằng chứng tương ứng và
 - npm test đạt 20/20. tests/game.test.ts kiểm tra xoay sổ 3, 4, 5, 6, 12 người, 336 câu khác nhau và tự chốt cho 9 chế độ. tests/room.test.ts thử Socket.IO thật với 12 người đi đủ 12 lượt, giới hạn phòng, chat, quản lý quyền, nháp, từ chối nộp lặp, riêng tư, chọn từng ô, thêm giờ, phiếu và đồng hạng. Đồng hồ được đẩy nhanh trong kiểm thử luật.
 - npm run e2e đạt 3/3 trên Chromium qua bản build, 35,9 giây. tests/game.pw.ts tạo ba phiên riêng, vào bằng mã và liên kết, viết, vẽ, tải lại khôi phục nét và quyền chủ phòng, đoán, mở sổ đồng bộ, phản ứng, bầu, trao giải, tải PNG và chơi lại. Bài thứ hai thử chạm, hoàn tác, làm lại, đổ màu và đổi khung nhìn. Bài thứ ba tải lại lúc quay rồi vào lượt vẽ.
 - Xem ảnh phòng chờ có QR và bố cục desktop, điện thoại. Chưa quét QR bằng điện thoại thật. Các ô còn trống cần xác minh đủ mọi tiêu chí con. Xem PROGRESS.md.
+
+## Bổ sung thi đấu đồng đội
+
+- [x] Thể lệ riêng theo số người trong từng đội, chia ngẫu nhiên, tự chọn, kiểm tra chia đều.
+- [x] Tam Sao Thất Bản, hai đội bốn người đi đủ chuỗi vẽ → đoán → vẽ → chốt, kiểm tra bằng Playwright.
+- [x] Đồng Tâm Hiệp Lực, hai đội ba người xem tranh trực tiếp, đoán riêng, thảo luận, đổi phiếu, công bố và chơi lại bằng Playwright.
+- [x] Kiểm tra lệnh sai vai trò, phiếu hòa, hết thời gian, ẩn đáp án, luân phiên người vẽ ba đội và điểm trong tests/teams.test.ts.
+- [ ] Thử tải thực tế 8 đội tối đa và đo băng thông khi nhiều người vẽ đồng thời.

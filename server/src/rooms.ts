@@ -1,3 +1,4 @@
+import { Match, shuffle } from "./teams";
 import { suggest } from "../../shared/content";
 import { compatible, ink } from "../../shared/game";
 import type { Socket, Server } from "socket.io";
@@ -27,6 +28,8 @@ function blank(id: string): Page {
 type Member = Player & { key: string; s?: Socket; draft: Page; end: number };
 export class Room {
   people: Member[] = [];
+  seats: Record<string, number> = {};
+  match?: Match;
   host = "";
   cfg = defaults;
   chat: string[] = [];
@@ -56,9 +59,9 @@ export class Room {
   get flat() {
     return this.books.flat();
   }
-  sync() {
+  sync(recipients?: string[]) {
     for (const m of this.people) {
-      if (!m.s) continue;
+      if (!m.s || (recipients && !recipients.includes(m.id))) continue;
       const i = this.active.indexOf(m),
         b = this.books[book(i, this.round, this.active.length)] || [];
       const visible =
@@ -69,6 +72,8 @@ export class Room {
             : 0;
       const v: View = {
         code: this.code,
+        seats: this.seats,
+        match: this.match?.view(m.id),
         me: m.id,
         host: this.host,
         people: this.people.map(({ key, s, draft, end, ...p }) => p),
@@ -135,6 +140,7 @@ export class Room {
     m.s = undefined;
     m.ready = false;
     if (leave) {
+      delete this.seats[m.id];
       m.key = "";
       if (this.playing && !m.done && !m.watch) this.finish(m, Date.now());
     }
@@ -437,6 +443,10 @@ export class Room {
     else this.award();
   }
   tick(now: number) {
+    if (this.match) {
+      if (this.match.tick(now)) this.sync();
+      return;
+    }
     if (
       ["STARTING", "ROUND_TRANSITION"].includes(this.phase) &&
       now - this.start >= 500
@@ -470,7 +480,50 @@ export class Room {
       m.s?.emit("exit");
       return this.drop(m, true);
     }
-    if (a === "chat") {
+    if (a === "seat" || a === "shuffle") {
+      check(this.lobby && this.cfg.competition !== "classic");
+      if (a === "shuffle") {
+        check(host);
+        this.seats = {};
+        shuffle(this.people).forEach(
+          (p, i) => (this.seats[p.id] = i % this.cfg.teams),
+        );
+      } else if (d === -1) delete this.seats[m.id];
+      else
+        this.seats[m.id] = z
+          .number()
+          .int()
+          .min(0)
+          .max(this.cfg.teams - 1)
+          .parse(d);
+    } else if (a === "start" && this.cfg.competition !== "classic") {
+      check(host && (this.lobby || this.match?.finished));
+      check(
+        this.people.every((p) => p.online),
+        "Hãy đợi kết nối lại hoặc mời người mất mạng ra",
+      );
+      this.match = new Match(
+        this.people.map((p) => p.id),
+        this.cfg,
+        this.seats,
+      );
+      this.phase = "TEAM";
+      this.books = [];
+      this.chat = [];
+      this.turn = randomUUID();
+    } else if (a === "teamNext") {
+      check(host && this.match?.revealed && !this.match.finished);
+      this.match.start();
+    } else if (a === "team") {
+      check(this.match);
+      this.match.move(m.id, m.name, d);
+      if (d.kind === "save") {
+        const team = this.match.teams.find((t) => t.ids.includes(m.id))!;
+        if (team.odd && team.step === "draw")
+          this.sync(team.ids.filter((id) => id !== m.id));
+        return;
+      }
+    } else if (a === "chat") {
       check(this.cfg.chat && this.lobby);
       this.chat = [
         ...this.chat,
@@ -482,7 +535,12 @@ export class Room {
     } else if (a === "config") {
       check(host && this.lobby);
       const c = config.parse(d);
-      check(c.cap >= this.people.length, "Phòng đã vượt sức chứa");
+      check(
+        c.competition !== "classic" || c.cap >= this.people.length,
+        "Phòng đã vượt sức chứa",
+      );
+      if (c.teams !== this.cfg.teams || c.competition !== this.cfg.competition)
+        this.seats = {};
       this.cfg = c;
     } else if (a === "kick" || a === "host") {
       const t = this.people.find((x) => x.id === d);
@@ -494,7 +552,14 @@ export class Room {
         check(t.online && !t.watch);
         this.host = t.id;
       }
-    } else this.game(m, a, d, host);
+    } else {
+      if (this.match) {
+        check(a === "reset" && host);
+        this.match = undefined;
+        this.seats = {};
+      }
+      this.game(m, a, d, host);
+    }
     if (a === "draft") return;
     this.sync();
   }
@@ -541,7 +606,11 @@ export function connect(io: Server) {
           until = now + 1000;
         }
         check(++hits <= 24, "Chậm lại một chút!");
-        if (a === "chat" || a === "react") {
+        if (
+          a === "chat" ||
+          a === "react" ||
+          (a === "team" && d?.kind === "talk")
+        ) {
           check(now >= chat, "Nghỉ một nhịp nhé");
           chat = now + 450;
         }
@@ -560,10 +629,16 @@ export function connect(io: Server) {
             r = a === "create" ? rooms.create() : rooms.get(d.code);
             check(r, "Sai mã phòng");
             check(
-              !r.cfg.locked && (r.lobby || r.cfg.watch),
+              !r.cfg.locked && (r.lobby || (!r.match && r.cfg.watch)),
               "Phòng đã khóa hoặc đang chơi",
             );
-            check(r.people.length < r.cfg.cap, "Phòng đầy");
+            check(
+              r.people.length <
+                (r.cfg.competition === "classic"
+                  ? r.cfg.cap
+                  : r.cfg.teams * (r.cfg.competition === "relay" ? 12 : 11)),
+              "Phòng đầy",
+            );
             check(
               !r.people.some(
                 (x) => x.name.toLowerCase() === p.name.toLowerCase(),

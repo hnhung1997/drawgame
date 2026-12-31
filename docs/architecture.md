@@ -29,3 +29,7 @@ Server gửi view cho từng socket, album theo phần mới được mở, pop 
 ## Vòng đời
 
 LOBBY → STARTING → WRITING, xen kẽ DRAWING và GUESSING qua ROUND_TRANSITION. Vẽ tiếp đi bắt đầu bằng DRAWING và chỉ dùng lượt vẽ. SPINNING kéo dài 7 giây gồm thời gian chờ, quay và chọn thưởng. Đồng hồ vẽ bắt đầu sau đó. Tick 200 ms tự chốt nháp hoặc bài thay thế. REVEALING → VOTING nếu bật → AWARDS → FINISHED. Chủ phòng có thể đặt lại hoặc chơi tiếp. Lượt xem không tự động chia sẻ ra ngoài.
+
+## Trận đồng đội
+
+Room lưu lựa chọn đội theo mã người chơi và tạo Match trong server/src/teams.ts. Mỗi Squad có thứ tự, hạn chót, mã lượt và dữ liệu riêng. Máy chủ xử lý seat, shuffle, start, team, teamNext và reset qua action. Mỗi hành động team có token của bước hiện tại. Máy chủ lấy danh tính từ socket, kiểm tra vai trò và hạn trước khi nhận save, submit, vote hoặc talk. Mỗi lần đổi phiếu ghi đè lựa chọn cũ. Match.view chỉ chiếu dữ liệu người chơi được phép nhận. Bản vẽ đang làm được gửi cho đồng đội chế độ đồng thuận, còn nháp câu đoán chỉ trả về cho tác giả. Kết quả mọi đội chỉ xuất hiện khi tất cả ở trạng thái locked. Chơi tiếp giữ tổng điểm, chơi lại tạo Match mới.

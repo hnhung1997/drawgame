@@ -19,6 +19,12 @@ export const profile = z.object({
 });
 export type Profile = z.infer<typeof profile>;
 export const config = z.object({
+  competition: z.enum(["classic", "relay", "consensus"]).default("classic"),
+  teams: int(2, 8).default(2),
+  matches: int(1, 10).default(3),
+  teamDraw: int(15, 300).default(60),
+  teamGuess: int(10, 120).default(30),
+  discussion: int(10, 120).default(30),
   mode: int(0, 8),
   cap: int(3, 12),
   write: int(15, 120),
@@ -38,6 +44,12 @@ export const config = z.object({
   watch: z.boolean(),
 });
 export const defaults: z.infer<typeof config> = {
+  competition: "classic",
+  teams: 2,
+  matches: 3,
+  teamDraw: 60,
+  teamGuess: 30,
+  discussion: 30,
   mode: 0,
   cap: 12,
   write: 30,
@@ -98,6 +110,8 @@ export type Player = Profile & {
   done: boolean;
 };
 export type View = {
+  seats?: Record<string, number>;
+  match?: TeamView;
   code: string;
   me: string;
   host: string;
@@ -191,3 +205,69 @@ export const compatible = (mode: number, x: number, others: number[] = []) =>
   ].some((pair) => pair.includes(x) && others.some((o) => pair.includes(o))) &&
   (!others.length ||
     (![8, 16].includes(x) && !others.some((o) => o === 8 || o === 16)));
+export const teamNames = [
+  "Đỏ",
+  "Xanh",
+  "Vàng",
+  "Tím",
+  "Cam",
+  "Hồng",
+  "Mint",
+  "Nâu",
+];
+export const teamColors = [
+  "#ff9d96",
+  "#89cff0",
+  "#ffde59",
+  "#b8a1ff",
+  "#ffb26d",
+  "#ffbad6",
+  "#86e3ce",
+  "#dcb493",
+];
+export function teamError(n: number, c: typeof defaults) {
+  const odd = c.competition === "consensus",
+    size = n / c.teams;
+  if (
+    !Number.isInteger(size) ||
+    size < 3 ||
+    size > 12 ||
+    size % 2 !== Number(odd)
+  )
+    return (
+      "Cần " +
+      c.teams +
+      " đội bằng nhau, mỗi đội " +
+      (odd ? "3, 5, 7, 9 hoặc 11" : "4, 6, 8, 10 hoặc 12") +
+      " người."
+    );
+  return "";
+}
+export type TeamStep = "draw" | "guess" | "vote" | "locked";
+export type TeamResult = {
+  answer: string;
+  points: number;
+  history: { id: string; text: string; lines: Stroke[] }[];
+  answers: Record<string, string>;
+  votes: Record<string, string>;
+};
+export type TeamView = {
+  round: number;
+  token: string;
+  team: number;
+  order: string[];
+  step: TeamStep;
+  index: number;
+  end: number;
+  word: string;
+  lines: Stroke[];
+  mine: string;
+  answers: Record<string, string>;
+  votes: Record<string, string>;
+  chat: string[];
+  extra: boolean;
+  blocked: boolean;
+  boards: { score: number; locked: boolean }[];
+  results?: TeamResult[];
+  finished: boolean;
+};

@@ -124,6 +124,7 @@ export function Draw({
   one = false,
   start,
   seed = start,
+  onPreview,
   onChange,
 }: {
   initial?: Stroke[];
@@ -133,8 +134,10 @@ export function Draw({
   one?: boolean;
   start: number;
   seed?: number;
+  onPreview?: (lines: Stroke[]) => void;
   onChange: (a: Stroke[]) => void;
 }) {
+  const lastPreview = useRef(0);
   const cache = useRef<HTMLCanvasElement | null>(null),
     frame = useRef(0);
   const el = useRef<HTMLCanvasElement>(null),
@@ -243,6 +246,7 @@ export function Draw({
     const s = cur.current;
     if (!s) return;
     if (e.type === "pointercancel") {
+      onPreview?.(lines);
       cur.current = null;
       render();
       return;
@@ -273,12 +277,19 @@ export function Draw({
         const next = [...lines, s];
         if (next.length > 300 || JSON.stringify(next).length > 175000) {
           render();
+          onPreview?.(lines);
           return warn("Sổ đầy, hãy hoàn tác bớt nét.");
         }
         redo.current = [];
         save(next);
       } else render();
     } else if (s.pts.length) {
+      if (onPreview && Date.now() - lastPreview.current > 200) {
+        lastPreview.current = Date.now();
+        const snapshot = [...lines, s];
+        if (snapshot.length <= 300 && JSON.stringify(snapshot).length <= 175000)
+          onPreview(snapshot);
+      }
       cancelAnimationFrame(frame.current);
       frame.current = requestAnimationFrame(render);
     } else cur.current = null;

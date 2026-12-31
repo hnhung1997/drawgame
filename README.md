@@ -1,6 +1,19 @@
 # Vẽ Đi Đừng Ngại!
 
-Trò chơi chuyền sổ tiếng Việt cho 3–12 người. Mỗi bạn đặt một câu, người kế tiếp vẽ, người sau đoán. Cả phòng cùng mở từng trang để xem câu chuyện thay đổi ra sao.
+Chế độ chuyền sổ cũ dành cho 3–12 người. Mỗi bạn đặt một câu, người kế tiếp vẽ, người sau đoán. Cả phòng cùng mở từng trang để xem câu chuyện thay đổi ra sao.
+
+## Thi đấu đồng đội
+
+Trong phòng chờ, chủ phòng vào **Luật phòng → Thể lệ**. Chọn 2–8 đội, số vòng và thời gian. Mỗi người bấm màu đội hoặc để máy chủ tự xếp. **Chia ngẫu nhiên** thay toàn bộ lựa chọn. Các đội phải bằng nhau. Nếu chỉ có 3–5 người, chọn Chuyền sổ cũ.
+
+| Thể lệ | Mỗi đội | Ít nhất | Cách chơi |
+|---|---|---|---|
+| Tam Sao Thất Bản | 4, 6, 8, 10, 12 | 8 | Thứ tự ngẫu nhiên. Người đầu nhận từ khóa rồi vẽ. Người kế tiếp đoán. Người sau chỉ nhận câu vừa đoán. Lặp lại tới người cuối chốt trong 20 giây. |
+| Đồng Tâm Hiệp Lực | 3, 5, 7, 9, 11 | 6 | Một người vẽ, đồng đội xem nét vẽ trực tiếp. Mỗi bạn nhập riêng một câu. Khi tất cả đã gửi hoặc hết giờ, cả đội thấy tên, avatar và câu của nhau. |
+
+Ở Đồng Tâm Hiệp Lực, bấm vào một đáp án để bỏ phiếu. Có thể tự bầu, đổi phiếu, xem số phiếu và chat riêng. Người vẽ chỉ quan sát lúc thảo luận. Không có gợi ý hay phương án do máy thêm. Các câu trùng nhau sau khi bỏ khoảng trắng ở hai đầu và chuyển thành chữ thường được cộng chung khi chốt. Đồng thuận chốt ngay. Hết giờ lấy câu nhiều phiếu nhất, hòa thì thêm 10 giây. Nếu vẫn hòa, không có phiếu hoặc không có câu trả lời, đội nhận 0 điểm. Luân phiên người vẽ trước khi lặp lại.
+
+Các đội nhận cùng từ khóa, lấy ngẫu nhiên từ 30 câu trong máy chủ. Chỉ công bố kết quả khi mọi đội đã chốt. Điểm mỗi vòng được cộng dồn. Khớp sau khi chuẩn hóa dấu và một số từ phụ được 100 điểm, khớp qua từ điển đồng nghĩa giới hạn được 80, trùng ít nhất hai từ và ít nhất một nửa số từ của cả hai câu được 50, còn lại 0. Đội chốt nhanh nhất trong các đội đạt 80 trở lên được cộng 20. Đây là đối chiếu từ, có thể chấm sai ý. Chỉ người đang thi đấu được vào lại phiên cũ trong trận. Chủ phòng bấm **Vòng tiếp theo** hoặc **Chơi lại** khi kết thúc.
 
 ## Chạy từ thư mục gốc
 

@@ -1,6 +1,9 @@
 import { Mixer, useSound } from "./sound";
 import { lazy, Suspense } from "react";
 const Solo = lazy(() => import("./solo").then((m) => ({ default: m.Solo })));
+const TeamGame = lazy(() =>
+  import("./team").then((m) => ({ default: m.TeamGame })),
+);
 const Play = lazy(() => import("./play").then((m) => ({ default: m.Play })));
 const Lobby = lazy(() => import("./lobby").then((m) => ({ default: m.Lobby })));
 import "./style.css";
@@ -47,7 +50,7 @@ function Popup({
 }
 const info: Record<string, string> = {
   "Hướng dẫn":
-    "Rủ 3–12 bạn. Mỗi người viết một câu, chuyền cho bạn bên cạnh vẽ. Người tiếp theo chỉ thấy tranh và đoán câu. Cứ thế đổi lượt, cuối cùng cùng lật sổ xem câu ban đầu đã đi đâu!",
+    "Chọn Thể lệ trong phòng chờ. Tam Sao Thất Bản dành cho đội chẵn từ 4 người, lần lượt vẽ và đoán đến đáp án cuối. Đồng Tâm Hiệp Lực dành cho đội lẻ từ 3 người, một bạn vẽ, đồng đội đoán riêng rồi cùng thảo luận và bỏ phiếu. Người vẽ không được chat hay bầu. Các đội bằng nhau cùng nhận một từ khóa. Chơi chuyền sổ cũ: Rủ 3–12 bạn. Mỗi người viết một câu, chuyền cho bạn bên cạnh vẽ. Người tiếp theo chỉ thấy tranh và đoán câu. Cứ thế đổi lượt, cuối cùng cùng lật sổ xem câu ban đầu đã đi đâu!",
   "Giới thiệu":
     "Vẽ Đi Đừng Ngại! • Draw Without Shame. Trò chơi chuyền sổ cho nhóm bạn, không cần tài khoản.",
   "Quyền riêng tư":
@@ -181,6 +184,8 @@ function App() {
         {v ? (
           v.phase === "LOBBY" ? (
             <Lobby v={v} />
+          ) : v.match ? (
+            <TeamGame key={v.match.token} v={v} match={v.match} />
           ) : (
             <Play key={v.turn} v={v} />
           )

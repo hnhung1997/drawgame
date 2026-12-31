@@ -23,3 +23,9 @@ Có bản chạy được qua 14 giai đoạn. Bản gốc chỉ có docs/cloud-
 - Phát lại theo từng nét hoàn thành, chưa tái hiện thời gian của từng điểm. Tạm dừng tự lật trang không đóng băng nét đang phát. Trong Vẽ tiếp đi, khóa tẩy và đổ màu khi có lớp nền. Lưu nháp sau khi nhấc bút, không lưu phần nét đang kéo. Lưu trữ trong RAM, không phục hồi khi khởi động lại server.
 - Chưa kiểm chứng đủ mọi tổ hợp thử thách qua giao diện, chia sẻ gốc trên thiết bị, âm thanh trên Safari, thiết bị thật, tải mạng yếu hoặc tải đồng thời nhiều phòng. Kiểm thử 12 người dùng Socket.IO, không phải 12 trình duyệt. Chưa chạy trên Render theo yêu cầu.
 - Ưu tiên phiên sau thử thêm thiết bị thật, kiểm tra lại thao tác và đồng hồ trong từng tổ hợp, hoàn thiện hoạt họa và lời thoại, đo bộ nhớ với nhiều sổ lớn.
+
+## Bổ sung hai thể lệ đồng đội
+
+Thêm bộ điều khiển Match và Squad, chọn đội, từ khóa bí mật, đồng hồ từng đội, chat và bỏ phiếu nội bộ. Giữ các chế độ cũ. Cách chơi và quy tắc điểm nằm trong README.md. Hạn chế gồm từ điển đồng nghĩa nhỏ, chưa đo tải khi cả 8 đội đầy người và chưa thử trên điện thoại vật lý.
+
+Đã kiểm tra npm run build, npm test (24/24), npm run e2e -- --workers=1 (5/5). Playwright dùng 6 và 8 phiên Chromium độc lập cho hai thể lệ mới. Đã kiểm tra phòng chờ 390 px trên máy chủ phát triển.
